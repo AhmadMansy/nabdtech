@@ -1,0 +1,13 @@
+build/
+.gradle/
+.kotlin/
+.idea/
+local.properties
+*.iml
+.DS_Store
+dist/
+keystore.properties
+*.jks
+*.keystore
+.sanabel-release/
+store/play-console.md
