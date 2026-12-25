@@ -11,3 +11,4 @@ keystore.properties
 *.keystore
 .sanabel-release/
 store/play-console.md
+store/play-answers.json
