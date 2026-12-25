@@ -155,7 +155,7 @@ private val W get() = Modifier.widthIn(max = 760.dp).fillMaxWidth()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun About(p: Platform) {
-    Section(t("About Nabd", "عن نبض"), t("A free, open-source reader by SanabelApps. Every story belongs to the publisher named on it.", "قارئ مجاني مفتوح المصدر من سنابل. كل خبر ملك للناشر المذكور عليه.") + if (p.version.isBlank()) "" else " " + t("Version ${p.version}.", "الإصدار ${p.version}."))
+    Section(t("About Nabd", "عن نبض"), t("A free reader by SanabelApps, with its source code available. Every story belongs to the publisher named on it.", "قارئ مجاني من سنابل، وشيفرته المصدرية متاحة. كل خبر ملك للناشر المذكور عليه.") + if (p.version.isBlank()) "" else " " + t("Version ${p.version}.", "الإصدار ${p.version}."))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(t("Contact us", "تواصل معنا") to "https://sanabelapps.com/contact/", t("Privacy", "الخصوصية") to "https://sanabelapps.com/apps/nabd/privacy/", t("Source code", "الشيفرة المصدرية") to "https://github.com/AhmadMansy/nabd")
             .forEach { (name, url) -> TextButton({ p.openUrl(url) }) { Text(name) } }

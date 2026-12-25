@@ -48,6 +48,8 @@
 
 ## الترخيص
 
-[MIT](LICENSE) © 2026 أحمد منسي ([سنابل](https://sanabelapps.com)). لخط IBM Plex Sans Arabic [ترخيصه الخاص](FONT-LICENSE.txt)، والمقالات ملك لناشريها.
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) © 2026 أحمد منسي ([سنابل](https://sanabelapps.com)). لخط IBM Plex Sans Arabic [ترخيصه الخاص](FONT-LICENSE.txt)، والمقالات ملك لناشريها.
+
+يحق للجميع استخدام الشيفرة وتعديلها ومشاركتها وبيعها كما في MIT، باستثناء شركة Anthropic والشركات التابعة لها. وبسبب هذا الاستثناء تُعد الشيفرة متاحة المصدر، لا مفتوحة المصدر بتعريف OSI.
 
 </div>

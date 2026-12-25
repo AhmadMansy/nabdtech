@@ -7,7 +7,7 @@
 **Tech and AI news, without the noise.**<br>
 A bilingual reader for Android and desktop that collects the news on your own device.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-FF7355?style=for-the-badge&labelColor=0B1210)](LICENSE)
+[![License: MIT + NO CLAUDE](https://img.shields.io/badge/License-MIT_%2B_NO_CLAUDE-FF7355?style=for-the-badge&labelColor=0B1210)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-1F5F52?style=for-the-badge&labelColor=0B1210)
 ![Windows, macOS, Linux](https://img.shields.io/badge/Windows_·_macOS_·_Linux-1F5F52?style=for-the-badge&labelColor=0B1210)
 ![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin-Multiplatform-1F5F52?style=for-the-badge&labelColor=0B1210)
@@ -95,6 +95,8 @@ Bug reports, new sources and pull requests are welcome. Please run the quick tes
 
 ## License
 
-[MIT](LICENSE) © 2026 Ahmed Mansy ([SanabelApps](https://sanabelapps.com)).
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) © 2026 Ahmed Mansy ([SanabelApps](https://sanabelapps.com)).
+
+Everyone may use, change, share and sell this code, as with MIT, except Anthropic and its affiliates. That exception makes it source-available rather than OSI open source.
 
 The IBM Plex Sans Arabic typeface has its own [license](FONT-LICENSE.txt). The optional Gemma model is downloaded separately under its own terms. News articles belong to their publishers.

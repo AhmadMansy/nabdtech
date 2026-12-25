@@ -21,7 +21,7 @@ Category: News & Magazines. Pictures: `graphics/<language>/`, drawn by `StoreSho
 
 الذكاء الاصطناعي اختياري ومتوقف حتى تفعّله: ملخصات وترجمة وأسئلة حول المقال. شغّله على هاتفك بعد تنزيل نموذج حجمه 2.5 غيغابايت (يُنصح بذاكرة 8 غيغابايت)، أو استخدم مفتاحك لخدمة عبر الإنترنت. وقد يخطئ في التفاصيل، فراجع المهم منها في المقال.
 
-المقالات ملك لناشريها. نبض مفتوح المصدر من سنابل، وليس تابعاً لأي من المصادر المعروضة.
+المقالات ملك لناشريها. نبض من سنابل وشيفرته المصدرية متاحة، وليس تابعاً لأي من المصادر المعروضة.
 
 ## English
 **Name:** Nabd: Tech News Reader
@@ -42,4 +42,4 @@ No account, no ads, no tracking. Your phone fetches the news straight from its s
 
 AI is optional and off until you turn it on: summaries, translation and questions about an article. Run it on your phone after a 2.5 GB model download (8 GB of memory recommended), or use your own key for an online service. It can get details wrong, so check anything important against the article.
 
-Articles belong to their publishers. Nabd is open source, made by SanabelApps, and not affiliated with the sources it shows.
+Articles belong to their publishers. Nabd is made by SanabelApps, with its source code available, and is not affiliated with the sources it shows.
