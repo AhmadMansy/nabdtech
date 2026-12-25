@@ -5,7 +5,7 @@ val keys = Properties().apply { rootProject.file("keystore.properties").takeIf {
 android {
     namespace = "app.nabd.android"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
-    defaultConfig { applicationId = "com.sanabelapps.nabdtech"; minSdk = 26; targetSdk = 36; versionCode = 4; versionName = "1.2.1" }
+    defaultConfig { applicationId = "com.sanabelapps.nabdtech"; minSdk = 26; targetSdk = 36; versionCode = 5; versionName = "1.2.2" }
     signingConfigs { if (keys.isNotEmpty()) create("release") { storeFile = file(keys.getProperty("storeFile")); storePassword = keys.getProperty("storePassword"); keyAlias = keys.getProperty("keyAlias"); keyPassword = keys.getProperty("keyPassword") } }
     // The model engine only exists for 64-bit phones, so its other libraries would be dead weight on 32-bit ones
     packaging { jniLibs { excludes += setOf("lib/armeabi-v7a/libLiteRt*.so", "lib/armeabi-v7a/liblitert*.so") } }

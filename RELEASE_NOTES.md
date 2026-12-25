@@ -9,9 +9,9 @@
 </en-US>
 ```
 
-## 1.2.1 (versionCode 4) — 2026-12-25
+## 1.2.2 (versionCode 5) — 2026-12-25
 
-The first version on Google Play. Questions and articles are only sent to an AI service over an encrypted connection (on desktop, a model on your own network is still allowed), and AI answers have a "Report a problem" link.
+The first version on Google Play. On Android, model downloads no longer use a foreground service. A long download may pause while the app is in the background, and then carries on from where it stopped. Progress shows in Settings.
 
 ### What's new (Google Play)
 
@@ -23,6 +23,11 @@ The first version on Google Play. Questions and articles are only sent to an AI 
 First release: tech news from English and Arabic sources, clean reading, alerts for what you follow, backup, and optional AI summaries that can run on your phone.
 </en-US>
 ```
+
+## 1.2.1 (versionCode 4) — 2026-12-25
+
+Questions and articles are only sent to an AI service over an encrypted connection (on desktop, a model on your own network is still allowed), and AI answers have a "Report a problem" link.
+
 
 ## 1.2.0 (versionCode 3) — 2026-12-25
 

@@ -2,10 +2,7 @@ package app.nabd.android
 
 import android.app.ActivityManager
 import android.content.Context
-import android.content.pm.ServiceInfo
-import android.os.Build
 import android.util.Log
-import androidx.core.app.*
 import androidx.work.*
 import app.nabd.*
 import com.google.ai.edge.litertlm.*
@@ -93,14 +90,6 @@ class AndroidLocal(private val app: Context) : LocalAi {
 
 /** Downloads one model, picking up where it stopped, and only keeps it if the hash matches. */
 class ModelWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
-    override suspend fun getForegroundInfo(): ForegroundInfo = info(0)
-    private fun info(percent: Int): ForegroundInfo {
-        val ctx = applicationContext; val ar = (ctx as NabdApplication).repo.state.value.settings.lang == "ar"
-        NotificationManagerCompat.from(ctx).createNotificationChannel(NotificationChannelCompat.Builder("model", NotificationManagerCompat.IMPORTANCE_LOW).setName(if (ar) "تنزيل النماذج" else "Model downloads").build())
-        val n = NotificationCompat.Builder(ctx, "model").setSmallIcon(R.drawable.ic_note).setColor(0xFFD63F22.toInt()).setOngoing(true).setOnlyAlertOnce(true).setProgress(100, percent, percent == 0)
-            .setContentTitle(if (ar) "جارٍ تنزيل ${localModel(inputData.getString("id")!!)?.name}" else "Downloading ${localModel(inputData.getString("id")!!)?.name}").build()
-        return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else ForegroundInfo(2, n)
-    }
     private fun fail(e: LocalIssue) = Result.failure(workDataOf("error" to e.name))
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -108,8 +97,8 @@ class ModelWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
         val dir = AndroidLocal.folder(applicationContext); val target = File(dir, m.file); val part = File(dir, m.file + ".part")
         if (target.length() == m.bytes) return@withContext Result.success()
         if (m.bytes - part.length() + LOCAL_SPARE > dir.usableSpace) return@withContext fail(LocalIssue.Space)
-        // Android may refuse this if the app is already in the background. The download still runs, in shorter stretches.
-        runCatching { setForeground(info(0)) }
+        // Android stops a long job after about ten minutes. WorkManager starts it again and the download picks up from the partial file.
+        val had = part.length()
         try {
             if (part.length() > m.bytes) part.delete()
             if (part.length() < m.bytes) fetch(m, part)
@@ -118,7 +107,7 @@ class ModelWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
             if (part.renameTo(target)) Result.success() else fail(LocalIssue.Space)
         } catch (e: CancellationException) { throw e } catch (e: IOException) {
             Log.w(TAG, "Download interrupted at ${part.length()}", e)
-            if (dir.usableSpace < LOCAL_SPARE / 4) fail(LocalIssue.Space) else if (runAttemptCount < 8) Result.retry() else fail(LocalIssue.Network)
+            if (dir.usableSpace < LOCAL_SPARE / 4) fail(LocalIssue.Space) else if (runAttemptCount < 8 || part.length() > had) Result.retry() else fail(LocalIssue.Network)
         }
     }
     private suspend fun fetch(m: LocalModel, part: File) {
@@ -131,7 +120,7 @@ class ModelWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
                 while (true) {
                     currentCoroutineContext().ensureActive(); val n = input.read(buf); if (n < 0) break; out.write(buf, 0, n); done += n
                     if (done > m.bytes) break
-                    val now = System.currentTimeMillis(); if (now - shown > 700) { shown = now; setProgress(workDataOf("done" to done)); if (Build.VERSION.SDK_INT < 33 || NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) runCatching { setForeground(info((done * 100 / m.bytes).toInt())) } }
+                    val now = System.currentTimeMillis(); if (now - shown > 700) { shown = now; setProgress(workDataOf("done" to done)) }
                 }
             } }
             if (done < m.bytes) throw IOException("Connection closed early")
