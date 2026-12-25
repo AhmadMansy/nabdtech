@@ -1,20 +1,20 @@
 <div align="center">
 
-<img src="desktopApp/icons/nabd.png" width="112" alt="أيقونة نبض">
+<img src="desktopApp/icons/nabd.png" width="112" alt="أيقونة نبض التقنية">
 
-# نبض · Nabd
+# نبض التقنية · NabdTech
 
 **أخبار التقنية والذكاء الاصطناعي، بلا ضجيج.**
 
-**[⬇ تنزيل](https://github.com/AhmadMansy/nabd/releases/latest)** · [الموقع](https://sanabelapps.com/opensource/nabd/) · [English](README.md)
+**[⬇ تنزيل](https://github.com/AhmadMansy/nabdtech/releases/latest)** · [الموقع](https://sanabelapps.com/opensource/nabdtech/) · [English](README.md)
 
-<img src="docs/screenshots/desktop-ar.png" width="860" alt="تطبيق نبض على سطح المكتب">
+<img src="docs/screenshots/desktop-ar.png" width="860" alt="تطبيق نبض التقنية على سطح المكتب">
 
 </div>
 
 <div dir="rtl">
 
-يجمع نبض أخبار التقنية والذكاء الاصطناعي من 37 مصدراً عربياً وإنجليزياً، ويضم تغطيات الخبر الواحد معاً، ويعرض لك ما تتناوله أغلب المصادر. لا حساب ولا إعلانات ولا تتبّع، ولا حتى خادم: كل جهاز يجلب الأخبار بنفسه ويحتفظ ببياناته.
+يجمع نبض التقنية أخبار التكنولوجيا والذكاء الاصطناعي من 37 مصدراً عربياً وإنجليزياً، ويضم تغطيات الخبر الواحد معاً، ويعرض لك ما تتناوله أغلب المصادر. لا حساب ولا إعلانات ولا تتبّع، ولا حتى خادم: كل جهاز يجلب الأخبار بنفسه ويحتفظ ببياناته.
 
 ## الشاشات
 
@@ -44,7 +44,7 @@
 
 ## التثبيت
 
-من [صفحة الإصدارات](https://github.com/AhmadMansy/nabd/releases/latest): ملف `.apk` لأندرويد 8 فأحدث، وملف `.msi` لويندوز. أما macOS وLinux فيمكنك البناء من المصدر كما في [README الإنجليزي](README.md#build-it-yourself)، ولم تُختبر هذه النسخ بعد.
+من [صفحة الإصدارات](https://github.com/AhmadMansy/nabdtech/releases/latest): ملف `.apk` لأندرويد 8 فأحدث، وملف `.msi` لويندوز. أما macOS وLinux فيمكنك البناء من المصدر كما في [README الإنجليزي](README.md#build-it-yourself)، ولم تُختبر هذه النسخ بعد.
 
 ## الترخيص
 

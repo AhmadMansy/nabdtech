@@ -7,14 +7,14 @@ compose.desktop { application {
     mainClass = "app.nabd.desktop.MainKt"
     nativeDistributions {
         targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-        packageName = "Nabd"; packageVersion = appVersion; vendor = "SanabelApps"; description = "Tech and AI news reader"
+        packageName = "NabdTech"; packageVersion = appVersion; vendor = "SanabelApps"; description = "Tech and AI news reader"
         modules("java.naming", "jdk.unsupported")
         windows {
-            iconFile.set(file("icons/nabd.ico")); menu = true; menuGroup = "Nabd"; shortcut = true; perUserInstall = true
+            iconFile.set(file("icons/nabd.ico")); menu = true; menuGroup = "NabdTech"; shortcut = true; perUserInstall = true
             // Never change this. It is how Windows knows a newer installer replaces the older version.
             upgradeUuid = "7d0c2f0e-5b1a-4c39-9a5e-3f6b8e21c4d7"
         }
-        macOS { iconFile.set(file("icons/nabd.icns")); bundleID = "app.nabd" }
+        macOS { iconFile.set(file("icons/nabd.icns")); bundleID = "com.sanabelapps.nabdtech" }
         linux { iconFile.set(file("icons/nabd.png")) }
     }
 } }

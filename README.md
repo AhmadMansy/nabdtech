@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="desktopApp/icons/nabd.png" width="112" alt="Nabd icon">
+<img src="desktopApp/icons/nabd.png" width="112" alt="NabdTech icon">
 
-# Nabd · نبض
+# NabdTech · نبض التقنية
 
 **Tech and AI news, without the noise.**<br>
 A bilingual reader for Android and desktop that collects the news on your own device.
@@ -12,13 +12,13 @@ A bilingual reader for Android and desktop that collects the news on your own de
 ![Windows, macOS, Linux](https://img.shields.io/badge/Windows_·_macOS_·_Linux-1F5F52?style=for-the-badge&labelColor=0B1210)
 ![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin-Multiplatform-1F5F52?style=for-the-badge&labelColor=0B1210)
 
-**[⬇ Download](https://github.com/AhmadMansy/nabd/releases/latest)** · [Website](https://sanabelapps.com/en/opensource/nabd/) · [العربية](README.ar.md)
+**[⬇ Download](https://github.com/AhmadMansy/nabdtech/releases/latest)** · [Website](https://sanabelapps.com/en/opensource/nabdtech/) · [العربية](README.ar.md)
 
-<img src="docs/screenshots/desktop-en.png" width="860" alt="The Nabd desktop app showing a grid of tech stories">
+<img src="docs/screenshots/desktop-en.png" width="860" alt="The NabdTech desktop app showing a grid of tech stories">
 
 </div>
 
-Nabd pulls in tech and AI news from 37 English and Arabic sources, puts reports of the same story together, and shows you what most of them are covering. There is no account, no ads and no tracking. There isn't even a server: each device fetches the feeds itself and keeps its own data.
+NabdTech pulls in tech and AI news from 37 English and Arabic sources, puts reports of the same story together, and shows you what most of them are covering. There is no account, no ads and no tracking. There isn't even a server: each device fetches the feeds itself and keeps its own data.
 
 ## Screens
 
@@ -32,7 +32,7 @@ Nabd pulls in tech and AI news from 37 English and Arabic sources, puts reports 
 ## What it does
 
 - **One story, all its coverage.** Reports of the same event are grouped, with a count of how many outlets carry it.
-- **Clean reading.** Articles open as plain text and pictures, without menus or pop-ups. When a site only shares a preview, Nabd says so and links to the original.
+- **Clean reading.** Articles open as plain text and pictures, without menus or pop-ups. When a site only shares a preview, NabdTech says so and links to the original.
 - **Add almost any source.** Paste a website, RSS link, YouTube channel, subreddit, Bluesky or Mastodon account, GitHub repository, or just some words.
 - **Follow what matters.** Get notified about a word, a topic, one source, or how a single story develops. Mute the rest.
 - **Arabic and English.** The whole app works in both, with proper right-to-left layout.
@@ -52,7 +52,7 @@ AI can get details wrong, so check anything important against the article. On-de
 
 ## Install
 
-Get the latest files from [Releases](https://github.com/AhmadMansy/nabd/releases/latest):
+Get the latest files from [Releases](https://github.com/AhmadMansy/nabdtech/releases/latest):
 
 - **Android 8 or later:** open the `.apk` on your phone and allow the installation.
 - **Windows:** run the `.msi`. It isn't code-signed yet, so Windows may ask you to confirm.

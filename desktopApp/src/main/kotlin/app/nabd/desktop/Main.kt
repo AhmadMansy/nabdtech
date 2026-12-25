@@ -44,7 +44,7 @@ class DesktopPlatform : Platform {
         secrets.writer().use { p.store(it, null) }
     }
     private suspend fun choose(save: Boolean, name: String?) = withContext(Dispatchers.Main) {
-        val f = java.awt.FileDialog(null as java.awt.Frame?, "Nabd", if (save) java.awt.FileDialog.SAVE else java.awt.FileDialog.LOAD); f.file = name ?: "*.json"; f.isVisible = true
+        val f = java.awt.FileDialog(null as java.awt.Frame?, "NabdTech", if (save) java.awt.FileDialog.SAVE else java.awt.FileDialog.LOAD); f.file = name ?: "*.json"; f.isVisible = true
         f.file?.let { File(f.directory, it) }.also { f.dispose() }
     }
     override suspend fun saveFile(name: String, text: String): Boolean { val f = choose(true, name) ?: return false; withContext(Dispatchers.IO) { f.writeText(text) }; return true }
@@ -58,7 +58,7 @@ class DesktopPlatform : Platform {
     }
     fun woken() = wake.exists() && wake.delete()
     override fun openUrl(url: String) { if (url.startsWith("http")) runCatching { Desktop.getDesktop().browse(URI(url)) } }
-    override fun share(title: String, url: String) { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection("$title\n$url"), null); tray?.sendNotification(Notification("Nabd", "Link copied  |  تم نسخ الرابط")) }
+    override fun share(title: String, url: String) { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection("$title\n$url"), null); tray?.sendNotification(Notification("NabdTech", "Link copied  |  تم نسخ الرابط")) }
     override fun notify(alerts: List<Alert>, lang: String) { alerts.take(3).forEach { (a, why) -> tray?.sendNotification(Notification("$why · ${a.sourceName}", a.title)) } }
     override fun scheduleRefresh(minutes: Int) { this.minutes.value = minutes }
 }
@@ -89,8 +89,8 @@ fun main() {
         var front by remember { mutableStateOf(0) }; LaunchedEffect(Unit) { while (true) { delay(500); if (platform.woken()) { open = true; front++ } } }
         // Closing the window keeps the app in the menu bar so alerts still arrive
         fun quit() { runBlocking { withTimeoutOrNull(3000) { repo.flush() } }; exitApplication() }
-        if (isTraySupported) Tray(PulseIcon, tray, if (ar) "نبض" else "Nabd", onAction = { open = true }) { Item(if (ar) "فتح نبض" else "Open Nabd") { open = true }; Item(if (ar) "تحديث الآن" else "Refresh now") { repo.refreshNow() }; Item(if (ar) "إنهاء" else "Quit") { quit() } }
-        if (open) Window({ if (isTraySupported) open = false else quit() }, rememberWindowState(width = 1180.dp, height = 820.dp), title = if (ar) "نبض" else "Nabd", icon = PulseIcon, onKeyEvent = { it.type == KeyEventType.KeyDown && it.key == Key.Escape && nav.back() }) {
+        if (isTraySupported) Tray(PulseIcon, tray, if (ar) "نبض التقنية" else "NabdTech", onAction = { open = true }) { Item(if (ar) "فتح نبض التقنية" else "Open NabdTech") { open = true }; Item(if (ar) "تحديث الآن" else "Refresh now") { repo.refreshNow() }; Item(if (ar) "إنهاء" else "Quit") { quit() } }
+        if (open) Window({ if (isTraySupported) open = false else quit() }, rememberWindowState(width = 1180.dp, height = 820.dp), title = if (ar) "نبض التقنية" else "NabdTech", icon = PulseIcon, onKeyEvent = { it.type == KeyEventType.KeyDown && it.key == Key.Escape && nav.back() }) {
             LaunchedEffect(front) { if (front > 0) { window.isMinimized = false; window.toFront() } }
             NabdApp(repo, nav)
         }

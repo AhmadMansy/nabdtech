@@ -22,7 +22,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class StoreShots {
     private class Device(dir: File, override val isDesktop: Boolean, base: Platform = LiveTest.Mem(dir)) : Platform by base {
-        override val version = "1.1.0"
+        override val version = "1.2.0"
         override val local = if (isDesktop) null else object : LocalAi {
             override val state = kotlinx.coroutines.flow.MutableStateFlow(LocalState(setOf(LOCAL_MODELS.first().id), free = 40_000_000_000, ramGb = 12))
             override fun refresh() {}; override fun download(id: String, mobileData: Boolean) {}; override fun cancel() {}; override fun delete(id: String) {}
@@ -87,7 +87,7 @@ class StoreShots {
             phone("6-on-device", "AI that can stay on your phone", "ذكاء اصطناعي يبقى على هاتفك", 2) { r, n -> r.settings { it.copy(provider = "local") }; n.tab = Tab.Settings }
             launch { render(File(root, "docs/screenshots/desktop-$lang.png"), 1600, 850, 1.25f, lang, true, 9000, { _, _ -> }) { r, n -> NabdApp(r, n) } }
             launch { render(File(store, "featureGraphic.png"), 1024, 500, 1f, lang, false, 800, { _, _ -> }) { repo, _ -> NabdTheme(repo.state.collectAsState().value.settings) { Column(Modifier.fillMaxSize().background(glow), Arrangement.Center, Alignment.CenterHorizontally) {
-                Text(if (ar) "نبض" else "Nabd", color = Color.White, style = MaterialTheme.typography.displaySmall.copy(fontSize = 92.sp, lineHeight = 120.sp))
+                Text(if (ar) "نبض التقنية" else "NabdTech", color = Color.White, style = MaterialTheme.typography.displaySmall.copy(fontSize = 92.sp, lineHeight = 120.sp))
                 Canvas(Modifier.size(560.dp, 120.dp)) { val p = Path(); val u = size.width / 108f
                     listOf(0 to 58, 36 to 58, 42 to 51, 48 to 60, 55 to 45, 64 to 70, 70 to 58, 77 to 53, 82 to 58, 108 to 58).forEachIndexed { i, (x, y) -> val o = Offset(x * u, size.height / 2 + (y - 58) * u * .85f); if (i == 0) p.moveTo(o.x, o.y) else p.lineTo(o.x, o.y) }
                     drawPath(p, coral, style = androidx.compose.ui.graphics.drawscope.Stroke(7f, cap = StrokeCap.Round, join = StrokeJoin.Round)) }

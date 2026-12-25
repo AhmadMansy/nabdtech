@@ -1,5 +1,5 @@
 {
-  "name": "Nabd",
+  "name": "NabdTech",
   "branch": "main",
   "tagFormat": "v{version}",
   "versionFiles": [{ "file": "androidApp/build.gradle.kts", "kind": "gradle" }],
@@ -7,7 +7,7 @@
   "tests": [{ "label": "Tests", "command": ".\\gradlew.bat :shared:jvmTest" }],
   "notes": { "file": "RELEASE_NOTES.md", "languages": ["ar", "en-US"], "filedByBuild": false },
   "play": {
-    "packageName": "com.sanabelapps.nabd",
+    "packageName": "com.sanabelapps.nabdtech",
     "build": [{ "label": "Android bundle", "command": ".\\gradlew.bat :androidApp:bundleRelease" }],
     "aab": "androidApp/build/outputs/bundle/release/androidApp-release.aab",
     "graphics": "store/graphics"

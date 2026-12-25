@@ -1,5 +1,8 @@
 package app.nabd
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -90,8 +93,13 @@ fun filterStories(st: State, f: FeedState, now: Long): List<Story> {
                 if (search) OutlinedTextField(f.query, { f.query = it }, Modifier.fillMaxWidth(), placeholder = { Text(t("Search your news", "ابحث في أخبارك")) }, singleLine = true, shape = MaterialTheme.shapes.medium,
                     trailingIcon = { IconButton({ f.query = ""; f.searching = false }) { Icon(Icons.Rounded.Close, t("Close search", "إغلاق البحث")) } })
                 else Row(Modifier.clip(MaterialTheme.shapes.small).clickable(enabled = !st.refreshing, onClickLabel = t("Refresh", "تحديث")) { repo.refreshNow() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(t("Nabd", "نبض"), style = MaterialTheme.typography.headlineMedium)
-                    Column(Modifier.weight(1f)) { PulseLine(Modifier.size(52.dp, 20.dp), st.refreshing, beats = 1); if (st.lastRefresh > 0) Text(ago(st.lastRefresh, now), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    // The full name always stays on one line: on narrow phones or with large text, the time moves below it.
+                    BoxWithConstraints(Modifier.weight(1f)) {
+                        val title = @Composable { Text(t("NabdTech", "نبض التقنية"), style = MaterialTheme.typography.headlineMedium, maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(8.sp, MaterialTheme.typography.headlineMedium.fontSize)) }
+                        val time = @Composable { if (st.lastRefresh > 0) Text(ago(st.lastRefresh, now), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+                        if (maxWidth < 66.dp + 112.dp * LocalDensity.current.fontScale) Column { title(); if (st.refreshing) PulseLine(Modifier.size(52.dp, 14.dp), true, beats = 1) else time() }
+                        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { title(); Column { PulseLine(Modifier.size(52.dp, 20.dp), st.refreshing, beats = 1); time() } }
+                    }
                 }
             }
             if (!f.searching) IconButton({ f.searching = true }) { Icon(Icons.Rounded.Search, t("Search", "بحث")) }

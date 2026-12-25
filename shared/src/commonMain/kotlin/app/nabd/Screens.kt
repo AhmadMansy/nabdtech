@@ -155,9 +155,9 @@ private val W get() = Modifier.widthIn(max = 760.dp).fillMaxWidth()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun About(p: Platform) {
-    Section(t("About Nabd", "عن نبض"), t("A free reader by SanabelApps, with its source code available. Every story belongs to the publisher named on it.", "قارئ مجاني من سنابل، وشيفرته المصدرية متاحة. كل خبر ملك للناشر المذكور عليه.") + if (p.version.isBlank()) "" else " " + t("Version ${p.version}.", "الإصدار ${p.version}."))
+    Section(t("About NabdTech", "عن نبض التقنية"), t("A free reader by SanabelApps, with its source code available. Every story belongs to the publisher named on it.", "قارئ مجاني من سنابل، وشيفرته المصدرية متاحة. كل خبر ملك للناشر المذكور عليه.") + if (p.version.isBlank()) "" else " " + t("Version ${p.version}.", "الإصدار ${p.version}."))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(t("Contact us", "تواصل معنا") to "https://sanabelapps.com/contact/", t("Privacy", "الخصوصية") to "https://sanabelapps.com/apps/nabd/privacy/", t("Source code", "الشيفرة المصدرية") to "https://github.com/AhmadMansy/nabd")
+        listOf(t("Contact us", "تواصل معنا") to "https://sanabelapps.com/contact/", t("Privacy", "الخصوصية") to "https://sanabelapps.com/apps/nabdtech/privacy/", t("Source code", "الشيفرة المصدرية") to "https://github.com/AhmadMansy/nabdtech")
             .forEach { (name, url) -> TextButton({ p.openUrl(url) }) { Text(name) } }
     }
 }
@@ -169,8 +169,8 @@ private val W get() = Modifier.widthIn(max = 760.dp).fillMaxWidth()
     fun run(block: suspend () -> Unit) { busy = true; msg = null; repo.scope.launch { try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { say("That didn't work. ${e.message.orEmpty()}", "تعذر ذلك. ${e.message.orEmpty()}") } finally { busy = false } } }
     Section(t("Backup", "النسخ الاحتياطي"), t("Your sources, settings and saved stories in one file, to keep or move to another device. API keys are not included.", "مصادرك وإعداداتك وأخبارك المحفوظة في ملف واحد، للاحتفاظ به أو نقله إلى جهاز آخر. لا يتضمن مفاتيح API."))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        FilledTonalButton({ run { if (repo.platform.saveFile("nabd-backup.json", repo.backup())) say("Backup saved.", "حُفظت النسخة الاحتياطية.") } }, enabled = !busy) { Text(t("Save backup", "حفظ نسخة")) }
-        OutlinedButton({ run { repo.platform.openFile()?.let { text -> val n = repo.restore(text); if (n == null) say("This file isn't a Nabd backup.", "هذا الملف ليس نسخة احتياطية من نبض.") else say("Restored your sources, settings and saved stories ($n).", "استُعيدت مصادرك وإعداداتك وأخبارك المحفوظة ($n).") } } }, enabled = !busy) { Text(t("Restore", "استعادة")) }
+        FilledTonalButton({ run { if (repo.platform.saveFile("nabdtech-backup.json", repo.backup())) say("Backup saved.", "حُفظت النسخة الاحتياطية.") } }, enabled = !busy) { Text(t("Save backup", "حفظ نسخة")) }
+        OutlinedButton({ run { repo.platform.openFile()?.let { text -> val n = repo.restore(text); if (n == null) say("This file isn't a NabdTech backup.", "هذا الملف ليس نسخة احتياطية من نبض التقنية.") else say("Restored your sources, settings and saved stories ($n).", "استُعيدت مصادرك وإعداداتك وأخبارك المحفوظة ($n).") } } }, enabled = !busy) { Text(t("Restore", "استعادة")) }
     }
     msg?.let { Text(it, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall) }
 }
