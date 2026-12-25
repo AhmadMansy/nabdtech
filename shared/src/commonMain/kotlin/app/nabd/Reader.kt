@@ -103,6 +103,7 @@ import kotlinx.coroutines.*
     fun send() { val x = q.trim(); if (x.isEmpty() || busy) return; q = ""; busy = true; scope.launch { val r = try { repo.ask(a, x, lang) } catch (e: CancellationException) { throw e } catch (e: Exception) { e.message ?: "Error" }; log += x to r; busy = false } }
     Section(t("Ask about this article", "اسأل عن هذا المقال"))
     log.forEach { (x, r) -> Text(x, Modifier.fillMaxWidth().padding(top = 8.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary); Text(r, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium) }
+    if (log.isNotEmpty()) TextButton({ repo.platform.openUrl("https://sanabelapps.com/contact/") }) { Text(t("Report a problem with an answer", "أبلغ عن مشكلة في إجابة"), style = MaterialTheme.typography.labelMedium) }
     if (busy) PulseLine(Modifier.fillMaxWidth().height(32.dp), true)
     OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(top = 8.dp), placeholder = { Text(t("What does this mean for developers?", "ماذا يعني هذا للمطورين؟")) }, shape = MaterialTheme.shapes.medium, singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send() }), trailingIcon = { IconButton({ send() }, enabled = q.isNotBlank() && !busy) { Icon(Icons.AutoMirrored.Rounded.Send, t("Send", "إرسال")) } })

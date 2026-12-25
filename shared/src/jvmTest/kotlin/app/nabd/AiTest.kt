@@ -16,6 +16,12 @@ class AiTest {
     private fun ai(p: String, status: Int = 200, body: String, seen: (String, String?, Map<String, String>) -> Unit = { _, _, _ -> }) =
         Ai({ Settings(provider = p, models = if (p == "openai") mapOf(p to "m") else emptyMap()) }, { "k" }) { u, b, h -> seen(u, b, h); status to body }
 
+    @Test fun questionsOnlyTravelEncrypted() = runBlocking {
+        suspend fun sent(url: String, lan: Boolean): Boolean { var hit = false; val a = Ai({ Settings(provider = "openai", baseUrl = url, models = mapOf("openai" to "m")) }, { "k" }, plainLan = lan) { _, _, _ -> hit = true; 200 to reply("openai", "x") }
+            val r = runCatching { a.complete("s", "u") }; assertEquals(hit, r.isSuccess); val chat = hit; hit = false; runCatching { a.models() }; assertEquals(chat, hit); return chat }
+        for (lan in listOf(true, false)) { assertTrue(sent("https://a.example/v1", lan)); assertTrue(sent("http://localhost:11434/v1", lan)); for (u in listOf("http://a.example/v1", "http://10.evil.example/v1", "a.example/v1", "")) assertFalse(sent(u, lan), u) }
+        assertTrue(sent("http://192.168.1.5:11434/v1", true)); assertFalse(sent("http://192.168.1.5:11434/v1", false)); assertTrue(sent("http://10.0.0.2/v1", true))
+    }
     @Test fun digestFromEveryProvider() = runBlocking { for (p in listOf("claude", "gemini", "openai")) assertEquals(Digest("S", listOf("a", "b"), "W"), ai(p, body = reply(p, answer)).digest("T", "B", "en"), p) }
     @Test fun claudeRequest() = runBlocking {
         ai("claude", body = reply("claude", answer)) { u, b, h ->

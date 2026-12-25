@@ -15,7 +15,7 @@ class Repo(val platform: Platform) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow(State()); val state = _state.asStateFlow()
-    val ai = Ai({ _state.value.settings }, { platform.getSecret("key_$it") }, platform.local)
+    val ai = Ai({ _state.value.settings }, { platform.getSecret("key_$it") }, platform.local, plainLan = platform.isDesktop)
     private val refreshLock = Mutex(); private val saveLock = Mutex(); private val cardLock = Mutex()
     private val pendingSaves = MutableStateFlow(emptySet<String>()); private val bodyLocks = HashMap<String, Deferred<Body>>(); private val bodyGuard = Mutex()
     private var triedCards = emptySet<String>()

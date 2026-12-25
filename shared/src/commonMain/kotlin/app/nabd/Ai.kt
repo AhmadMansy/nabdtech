@@ -5,12 +5,15 @@ import kotlinx.serialization.json.*
 class AiError(message: String) : Exception(message)
 
 /** Talks to whichever provider the user picked. The app never sends anything unless a key is set. */
-class Ai(private val settings: () -> Settings, private val key: (String) -> String?, private val local: LocalAi? = null, private val http: suspend (String, String?, Map<String, String>) -> Pair<Int, String> = Net::json) {
+class Ai(private val settings: () -> Settings, private val key: (String) -> String?, private val local: LocalAi? = null, private val plainLan: Boolean = false, private val http: suspend (String, String?, Map<String, String>) -> Pair<Int, String> = Net::json) {
     val onDevice get() = settings().provider == "local"
     val ready get() = settings().let { if (onDevice) local != null && it.model in local.state.value.installed else it.provider != "none" && it.model.isNotBlank() && (!key(it.provider).isNullOrBlank() || it.provider == "openai" && isLocal(it.baseUrl)) }
     /** Small models sometimes repeat the article, or just its tags, before answering. */
     private val ECHO = Regex("^\\s*<article>[\\s\\S]*?</article>|</?article>")
-    private fun isLocal(u: String) = hostOf(u).substringBefore(':').let { it == "localhost" || it.startsWith("192.168.") || it.startsWith("10.") || it == "127.0.0.1" }
+    private fun isLoopback(u: String) = hostOf(u).substringBefore(':').let { it == "localhost" || it == "127.0.0.1" }
+    private fun isLocal(u: String) = isLoopback(u) || Regex("(192\\.168|10\\.\\d+)\\.\\d+\\.\\d+").matches(hostOf(u).substringBefore(':'))
+    /** Articles and questions only travel encrypted. Plain http is for a model on this device, or on the local network where [plainLan] allows it. */
+    private fun endpoint(u: String) = u.trimEnd('/').also { if (!it.startsWith("https://", true) && !(it.startsWith("http://", true) && (isLoopback(it) || plainLan && isLocal(it)))) throw AiError("The service address must start with https://  |  يجب أن يبدأ عنوان الخدمة بـ https://") }
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     suspend fun complete(system: String, user: String): String {
@@ -34,7 +37,7 @@ class Ai(private val settings: () -> Settings, private val key: (String) -> Stri
                 putJsonObject("systemInstruction") { putJsonArray("parts") { addJsonObject { put("text", system) } } }
                 putJsonArray("contents") { addJsonObject { put("role", "user"); putJsonArray("parts") { addJsonObject { put("text", user) } } } }
             }.toString(), mapOf("x-goog-api-key" to k))
-            "openai" -> http(s.baseUrl.trimEnd('/') + "/chat/completions", buildJsonObject {
+            "openai" -> http(endpoint(s.baseUrl) + "/chat/completions", buildJsonObject {
                 put("model", model)
                 putJsonArray("messages") { addJsonObject { put("role", "system"); put("content", system) }; addJsonObject { put("role", "user"); put("content", user) } }
             }.toString(), if (k.isEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $k"))
@@ -60,7 +63,7 @@ class Ai(private val settings: () -> Settings, private val key: (String) -> Stri
         val (status, text) = when (s.provider) {
             "claude" -> http("https://api.anthropic.com/v1/models?limit=100", null, claudeHeaders(k))
             "gemini" -> http("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", null, mapOf("x-goog-api-key" to k))
-            else -> http(s.baseUrl.trimEnd('/') + "/models", null, if (k.isEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $k"))
+            else -> http(endpoint(s.baseUrl) + "/models", null, if (k.isEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $k"))
         }
         val o = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
         if (status !in 200..299 || o == null) throw AiError(errorText(status, o))

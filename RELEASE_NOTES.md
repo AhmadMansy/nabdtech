@@ -9,9 +9,9 @@
 </en-US>
 ```
 
-## 1.2.0 (versionCode 3) — 2026-12-25
+## 1.2.1 (versionCode 4) — 2026-12-25
 
-Nabd is now NabdTech (نبض التقنية), with a new Android package and the MIT + NO CLAUDE license. This is the first version for Google Play.
+The first version on Google Play. Questions and articles are only sent to an AI service over an encrypted connection (on desktop, a model on your own network is still allowed), and AI answers have a "Report a problem" link.
 
 ### What's new (Google Play)
 
@@ -23,6 +23,10 @@ Nabd is now NabdTech (نبض التقنية), with a new Android package and the
 First release: tech news from English and Arabic sources, clean reading, alerts for what you follow, backup, and optional AI summaries that can run on your phone.
 </en-US>
 ```
+
+## 1.2.0 (versionCode 3) — 2026-12-25
+
+Nabd is now NabdTech (نبض التقنية), with a new Android package and the MIT + NO CLAUDE license.
 
 ## 1.1.0 (versionCode 2) — 2026-12-25
 
