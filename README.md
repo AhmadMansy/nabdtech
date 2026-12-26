@@ -40,7 +40,7 @@ NabdTech pulls in tech and AI news from 37 English and Arabic sources, puts repo
 
 ### Optional AI
 
-The app is complete without AI, and it's off until you turn it on. It can summarise articles, write a daily briefing, translate stories and answer questions about an article.
+The app is complete without AI, and it's off until you turn it on. It can summarise articles, write a daily briefing, translate stories, answer questions about an article, and move stories up that match interests you describe in your own words.
 
 | Choice | Where article text goes | Cost |
 |---|---|---|

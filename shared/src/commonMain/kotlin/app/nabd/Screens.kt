@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.*
@@ -25,11 +26,14 @@ private val W get() = Modifier.widthIn(max = 760.dp).fillMaxWidth()
 
 @Composable fun BriefScreen(repo: Repo, nav: Nav) {
     val st by repo.state.collectAsState(); val lang = LocalLang.current; val now = rememberNow(repo); val scope = rememberCoroutineScope(); val brief = st.briefs[lang]
-    val top by produceState<List<Story>?>(null, st.articles, st.settings) { value = withContext(Dispatchers.Default) { filterStories(st, FeedState(), now).filter { now - it.all.first().published < 36 * 3600_000L }.take(9) } }
+    val top by produceState<List<Story>?>(null, st.articles, st.settings, st.ratings, st.personal) { value = withContext(Dispatchers.Default) { mainStories(st, now) } }
     var busy by remember { mutableStateOf(false) }; var error by remember { mutableStateOf<String?>(null) }
-    fun make(force: Boolean) { val s = top; if (s.isNullOrEmpty() || busy) return; busy = true; error = null; scope.launch { try { repo.brief(s, lang, force) } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message } finally { busy = false } } }
-    LaunchedEffect(st.aiReady, lang, top != null) { if (st.aiReady && st.settings.autoSummary) make(false) }
-    Page(t("Today in tech", "التقنية اليوم"), t("The stories most of your sources are covering", "أكثر القصص تداولاً بين مصادرك")) {
+    fun make(force: Boolean) { if (top.isNullOrEmpty() || busy) return; busy = true; error = null; scope.launch { try {
+        // An online service rates new stories in seconds, so wait for it. The phone's own model is too slow for that.
+        if (!repo.ai.onDevice) repo.rate()
+        repo.brief(withContext(Dispatchers.Default) { mainStories(repo.state.value, repo.platform.now()) }, lang, force) } catch (e: CancellationException) { throw e } catch (e: Exception) { error = e.message } finally { busy = false } } }
+    LaunchedEffect(st.aiReady, lang, top != null, st.settings.interests) { if (st.aiReady && st.settings.autoSummary) make(false) }
+    Page(t("Today in tech", "التقنية اليوم"), if (st.personal) t("Picked for your interests and by how many sources cover them", "مختارة حسب اهتماماتك وعدد المصادر التي نشرتها") else t("The stories most of your sources are covering", "أكثر القصص تداولاً بين مصادرك")) {
         if (busy) item { PulseLine(W.height(56.dp), true) }
         error?.let { e -> item { Text(e, W, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) } }
         if (brief != null) {
@@ -43,6 +47,7 @@ private val W get() = Modifier.widthIn(max = 760.dp).fillMaxWidth()
         }
     }
 }
+private fun mainStories(st: State, now: Long) = filterStories(st, FeedState(), now).filter { now - it.all.first().published < 36 * 3600_000L }.take(9)
 @Composable private fun BriefRow(i: Int, a: Article?, title: String, line: String, open: () -> Unit) = Row(W.clickable(enabled = a != null, onClick = open).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
     Text("${i + 1}", Modifier.width(26.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
     Column(Modifier.weight(1f)) { Text(title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium.forText(title)); if (line.isNotBlank()) Text(line, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
@@ -59,11 +64,29 @@ private val W get() = Modifier.widthIn(max = 760.dp).fillMaxWidth()
         item { Column(W) { Section(t("Words and names", "كلمات وأسماء"), t("A product, company or person, in English or Arabic", "منتج أو شركة أو شخص، بالعربية أو الإنجليزية")); WordList(s.keywords, t("Claude, Kotlin, Nvidia", "كلود، كوتلن، إنفيديا")) { v -> repo.settings { it.copy(keywords = v) } } } }
         item { Column(W) { Section(t("Topics", "مواضيع")); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { TOPICS.forEach { tp -> val on = tp.id in s.topicAlerts; Pill(t(tp.en, tp.ar), on, Color(tp.color)) { repo.settings { it.copy(topicAlerts = if (on) it.topicAlerts - tp.id else it.topicAlerts + tp.id) } } } } } }
         if (s.stories.isNotEmpty()) item { Column(W) { Section(t("Stories", "قصص")); s.stories.forEach { f -> Row(verticalAlignment = Alignment.CenterVertically) { Text(f.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis); IconButton({ repo.settings { it.copy(stories = it.stories - f) } }) { Icon(Icons.Rounded.Close, t("Stop following", "إلغاء المتابعة")) } } } } }
+        item { Column(W) { Interests(repo, st) { nav.tab = Tab.Settings } } }
         item { Column(W) { Section(t("Hide stories containing", "إخفاء الأخبار التي تحتوي على")); WordList(s.muted, t("crypto, deals", "عملات رقمية، عروض")) { v -> repo.settings { it.copy(muted = v) } } } }
         item { Section(t("Matching now", "مطابق الآن"), modifier = W) }
         if (hits.isEmpty()) item { Text(t("Nothing yet. Add a word or pick a topic above.", "لا شيء بعد. أضف كلمة أو اختر موضوعاً أعلاه."), W, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
         items(hits, { it.id }) { a -> Box(W) { MiniRow(a, textFor(st, a, lang), now) { nav.open(a.id) } } }
     }
+}
+@Composable private fun Interests(repo: Repo, st: State, setup: () -> Unit) {
+    val saved = st.settings.interests; var text by rememberSaveable(saved) { mutableStateOf(saved) }
+    Section(t("Your interests", "اهتماماتك"), t("Describe what you like and what bores you. AI moves matching stories up in News and Today. This doesn't send notifications.", "صف ما يعجبك وما لا يهمك. يرفع الذكاء الاصطناعي الأخبار المطابقة في الأخبار واليوم، دون إرسال إشعارات."))
+    OutlinedTextField(text, { text = it.take(500) }, Modifier.fillMaxWidth(), placeholder = { Text(t("I build Android apps and like small AI models. Less about funding and gadgets.", "أطوّر تطبيقات أندرويد وتهمني نماذج الذكاء الاصطناعي الصغيرة. قلّل أخبار التمويل والأجهزة.")) }, minLines = 2, maxLines = 6, shape = MaterialTheme.shapes.medium)
+    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Button({ val v = text.trim(); text = v; repo.settings { it.copy(interests = v) } }, enabled = text.trim() != saved) { Text(t("Save", "حفظ")) }
+        if (saved.isNotEmpty()) TextButton({ text = ""; repo.settings { it.copy(interests = "") } }) { Text(t("Clear", "مسح")) }
+        if (!st.aiReady) TextButton(setup) { Text(t("Set up AI", "إعداد الذكاء الاصطناعي")) }
+    }
+    Text(when {
+        !st.aiReady -> t("This needs an AI service, which is off or not set up yet.", "يحتاج هذا إلى خدمة ذكاء اصطناعي، وهي متوقفة أو غير مُعدّة بعد.")
+        st.rating -> t("Rating your stories…", "جارٍ تقييم أخبارك…")
+        st.settings.provider == "local" -> t("Rated on this phone. Nothing leaves the device.", "يتم التقييم على هذا الهاتف، ولا يغادره شيء.")
+        else -> t("This text, headlines and opening lines are sent to your AI service, which bills your account.", "يُرسل هذا النص مع العناوين والأسطر الأولى إلى خدمة الذكاء الاصطناعي، وتُحسب التكلفة على حسابك.")
+    }, Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    st.aiError?.let { Text(it, Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable private fun WordList(words: List<String>, hint: String, set: (List<String>) -> Unit) {

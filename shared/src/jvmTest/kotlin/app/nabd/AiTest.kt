@@ -36,6 +36,12 @@ class AiTest {
 [{"i":0,"title":"مرحبا","excerpt":""}]
 ```""")).cards(listOf(a), "ar")["1"]!!.title)
     }
+    @Test fun ratingsStayInRangeAndFillGaps() = runBlocking {
+        val l = listOf("1", "2", "3").map { Article(it, "s", "s", "Title $it", "u", published = 0) }; var sent = ""
+        assertEquals(mapOf("1" to 9, "2" to 10, "3" to 5), ai("claude", body = reply("claude", """[{"i":0,"r":9},{"i":1,"r":44},{"i":7,"r":1}]""")) { _, b, _ -> sent = b!! }.rate(l, "small models"))
+        assertTrue("small models" in sent); assertFailsWith<AiError> { ai("claude", body = reply("claude", "[]")).rate(l, "x") }
+        assertEquals(mapOf("1" to 7, "2" to 7, "3" to 5), onPhone(FakeLocal(emptySet()) { u -> if ("Title 3" in u) "unsure" else "7/10" }).rate(l, "x"))
+    }
     @Test fun failuresAreReadable() = runBlocking {
         assertTrue("rejected" in assertFailsWith<AiError> { ai("claude", 401, """{"error":{"message":"invalid x-api-key"}}""").digest("T", "B", "en") }.message!!)
         assertFailsWith<AiError> { ai("claude", body = """{"stop_reason":"refusal","content":[]}""").digest("T", "B", "en") }

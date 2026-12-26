@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+Describe your interests under Following, and the optional AI moves matching stories up in News and Today. Strong matches carry a small star. The filter sheet still offers the plain "Top stories" order. Stories are rated only while the app is open, and nothing changes unless you write something there.
+
 ```
 <ar>
+صف اهتماماتك بكلماتك في صفحة المتابعة، فيرفع الذكاء الاصطناعي الاختياري الأخبار التي توافقها.
 </ar>
 <en-US>
+Describe your interests under Following, and the optional AI moves matching stories up.
 </en-US>
 ```
 

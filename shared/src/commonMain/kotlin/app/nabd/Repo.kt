@@ -9,14 +9,18 @@ data class State(
     val loaded: Boolean = false, val articles: List<Article> = emptyList(), val sources: List<Source> = DEFAULT_SOURCES, val settings: Settings = Settings(),
     val refreshing: Boolean = false, val progress: Float = 0f, val lastRefresh: Long = 0, val failures: Map<String, String> = emptyMap(),
     val cards: Map<String, CardText> = emptyMap(), val digests: Map<String, Digest> = emptyMap(), val briefs: Map<String, Brief> = emptyMap(), val aiReady: Boolean = false, val aiError: String? = null,
-)
+    val ratings: Map<String, Int> = emptyMap(), val rating: Boolean = false,
+) {
+    /** Whether stories are ordered for this reader. */
+    val personal get() = aiReady && settings.interests.isNotBlank()
+}
 
 class Repo(val platform: Platform) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow(State()); val state = _state.asStateFlow()
     val ai = Ai({ _state.value.settings }, { platform.getSecret("key_$it") }, platform.local, plainLan = platform.isDesktop)
-    private val refreshLock = Mutex(); private val saveLock = Mutex(); private val cardLock = Mutex()
+    private val refreshLock = Mutex(); private val saveLock = Mutex(); private val cardLock = Mutex(); private val rateLock = Mutex()
     private val pendingSaves = MutableStateFlow(emptySet<String>()); private val bodyLocks = HashMap<String, Deferred<Body>>(); private val bodyGuard = Mutex()
     private var triedCards = emptySet<String>()
     private val loading: Job
@@ -27,7 +31,7 @@ class Repo(val platform: Platform) {
             val saved = load<List<Source>>("sources").orEmpty().associateBy { it.id }
             val sources = DEFAULT_SOURCES.map { d -> saved[d.id]?.let { d.copy(enabled = it.enabled, notify = it.notify) } ?: d } + saved.values.filter { !it.builtIn }
             _state.update { State(true, load<List<Article>>("articles").orEmpty(), sources, settings, lastRefresh = platform.read("last")?.toLongOrNull() ?: 0,
-                cards = load<Map<String, CardText>>("cards").orEmpty(), digests = load<Map<String, Digest>>("digests").orEmpty(), briefs = load<Map<String, Brief>>("briefs").orEmpty()) }
+                cards = load<Map<String, CardText>>("cards").orEmpty(), digests = load<Map<String, Digest>>("digests").orEmpty(), briefs = load<Map<String, Brief>>("briefs").orEmpty(), ratings = load<Map<String, Int>>("ratings").orEmpty()) }
             _state.update { it.copy(aiReady = ai.ready) }
         }
         // A finished download or a deleted model switches AI features on or off straight away
@@ -43,13 +47,20 @@ class Repo(val platform: Platform) {
             "articles" -> platform.write("articles.json", json.encodeToString(s.articles)); "sources" -> platform.write("sources.json", json.encodeToString(s.sources))
             "settings" -> platform.write("settings.json", json.encodeToString(s.settings)); "cards" -> platform.write("cards.json", json.encodeToString(s.cards))
             "digests" -> platform.write("digests.json", json.encodeToString(s.digests)); "briefs" -> platform.write("briefs.json", json.encodeToString(s.briefs))
+            "ratings" -> platform.write("ratings.json", json.encodeToString(s.ratings))
         } }
     }
     suspend fun ready() = loading.join()
 
     fun settings(change: (Settings) -> Settings) {
         val before = _state.value.settings
-        _state.update { it.copy(settings = change(it.settings), aiError = null) }; _state.update { it.copy(aiReady = ai.ready) }
+        _state.update { s ->
+            val new = change(s.settings)
+            // Ratings and briefings made for other interests no longer apply
+            if (new.interests == s.settings.interests) s.copy(settings = new, aiError = null) else s.copy(settings = new, aiError = null, ratings = emptyMap(), briefs = emptyMap())
+        }
+        if (before.interests != _state.value.settings.interests) save("ratings", "briefs")
+        _state.update { it.copy(aiReady = ai.ready) }
         if (before.refreshMinutes != _state.value.settings.refreshMinutes) platform.scheduleRefresh(_state.value.settings.refreshMinutes)
         triedCards = emptySet(); save("settings")
     }
@@ -109,8 +120,8 @@ class Repo(val platform: Platform) {
     private fun prune() {
         val ids = _state.value.articles.map { it.id }.toSet()
         platform.files().filter { it.startsWith("body_") }.forEach { f -> if (f.removePrefix("body_").substringBefore('.').substringBefore('_') !in ids) platform.delete(f) }
-        _state.update { s -> s.copy(cards = s.cards.filterKeys { it.substringBefore(':') in ids }, digests = s.digests.filterKeys { it.substringBefore(':') in ids }, briefs = s.briefs.filterValues { platform.now() - it.at < 3 * DAY }) }
-        save("cards", "digests", "briefs")
+        _state.update { s -> s.copy(cards = s.cards.filterKeys { it.substringBefore(':') in ids }, digests = s.digests.filterKeys { it.substringBefore(':') in ids }, briefs = s.briefs.filterValues { platform.now() - it.at < 3 * DAY }, ratings = s.ratings.filterKeys { it in ids }) }
+        save("cards", "digests", "briefs", "ratings")
     }
 
     /** Many feeds leave out pictures. Look up the page's own preview image for the newest stories. */
@@ -173,6 +184,24 @@ class Repo(val platform: Platform) {
             } catch (e: CancellationException) { triedCards = triedCards - need.map { "${it.id}:$lang" }.toSet(); throw e } catch (e: Exception) { _state.update { it.copy(aiError = e.message) }; return false }
         }
         return true
+    }
+
+    /** Rates the main recent stories against the reader's interests. Each story is rated once, and only while the app is open. */
+    suspend fun rate() {
+        ready(); if (!_state.value.personal) return
+        rateLock.withLock {
+            val st = _state.value; val mine = st.settings.interests; val now = platform.now(); if (!st.personal) return
+            val need = filterStories(st, FeedState().apply { sort = "covered" }, now).filter { now - it.all.first().published < 3 * DAY }.take(if (ai.onDevice) 24 else 120)
+                .filter { s -> s.all.none { it.read || it.id in st.ratings } }.map { it.lead }
+            if (need.isEmpty()) return
+            _state.update { it.copy(rating = true) }
+            try {
+                for (batch in need.chunked(if (ai.onDevice) 6 else 40)) {
+                    val got = ai.rate(batch, mine); if (_state.value.settings.interests != mine) return
+                    _state.update { s -> if (s.settings.interests == mine) s.copy(ratings = s.ratings + got, aiError = null) else s }; save("ratings")
+                }
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { _state.update { it.copy(aiError = e.message) } } finally { _state.update { it.copy(rating = false) } }
+        }
     }
 
     suspend fun brief(stories: List<Story>, lang: String, force: Boolean = false): Brief {

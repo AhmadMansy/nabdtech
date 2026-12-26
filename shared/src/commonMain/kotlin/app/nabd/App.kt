@@ -31,6 +31,7 @@ class Nav {
 @Composable fun NabdApp(repo: Repo, nav: Nav) {
     val st by repo.state.collectAsState()
     LaunchedEffect(st.loaded) { if (st.loaded && repo.platform.now() - st.lastRefresh > 10 * 60_000) repo.refreshNow() }
+    LaunchedEffect(st.loaded, st.lastRefresh, st.personal, st.settings.interests, st.settings.provider) { if (st.personal) repo.rate() }
     NabdTheme(st.settings) { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { BoxWithConstraints(Modifier.safeDrawingPadding()) {
         val wide = maxWidth >= 840.dp
         SharedTransitionLayout { CompositionLocalProvider(LocalShared provides this) {

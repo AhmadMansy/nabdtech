@@ -31,6 +31,8 @@ import kotlinx.serialization.Serializable
     val refreshMinutes: Int = 30, val cardsMode: Boolean = false,
     val keywords: List<String> = emptyList(), val muted: List<String> = emptyList(),
     val topicAlerts: List<String> = emptyList(), val stories: List<StoryFollow> = emptyList(),
+    /** What the reader cares about, in their own words. Empty turns personal ranking off. */
+    val interests: String = "",
 ) {
     val model get() = models[provider] ?: defaultModel(provider)
 }
@@ -46,7 +48,9 @@ fun defaultModel(provider: String) = when (provider) {
 fun outlets(all: List<Article>) = all.distinctBy { it.sourceName.lowercase().removeSuffix(" ai") }.size
 
 data class Alert(val article: Article, val reason: String)
-data class Story(val lead: Article, val all: List<Article>, val score: Double) {
+/** [match] is how well the story fits the reader's interests, 0 to 10, or null when nobody has rated it. */
+data class Story(val lead: Article, val all: List<Article>, val score: Double, val match: Int? = null) {
+    val forYou get() = (match ?: 0) >= 8
     val sources get() = outlets(all)
 }
 

@@ -60,8 +60,9 @@ private val BEAT = floatArrayOf(0f, 0f, 0f, -.12f, 0f, 0f, .15f, -1f, .7f, 0f, 0
     }
 }
 
-@Composable fun Meta(a: Article, sources: Int, now: Long, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+@Composable fun Meta(a: Article, sources: Int, now: Long, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, forYou: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (forYou) Icon(Icons.Rounded.AutoAwesome, t("Matches your interests", "يوافق اهتماماتك"), Modifier.size(14.dp), color)
         Text(a.sourceName, Modifier.weight(1f, false), color = color, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text("·", color = color, style = MaterialTheme.typography.labelMedium)
         Text(ago(a.published, now), color = color, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -83,7 +84,7 @@ private val BEAT = floatArrayOf(0f, 0f, 0f, -.12f, 0f, 0f, .15f, -1f, .7f, 0f, 0
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, .3f to Color(0x33060B0A), .6f to Color(0xB3060B0A), 1f to Color(0xF5060B0A))))
         Column(Modifier.align(Alignment.BottomStart).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text.title, Modifier.fillMaxWidth(), color = Color.White, style = MaterialTheme.typography.headlineSmall.forText(text.title), maxLines = 4, overflow = TextOverflow.Ellipsis)
-            Meta(s.lead, s.sources, now, Color(0xFFD5DEDA))
+            Meta(s.lead, s.sources, now, Color(0xFFD5DEDA), s.forYou)
         }
     }
 }
@@ -99,7 +100,7 @@ private val BEAT = floatArrayOf(0f, 0f, 0f, -.12f, 0f, 0f, .15f, -1f, .7f, 0f, 0
             }
             if (open && expandedContent != null) Box(Modifier.padding(12.dp)) { expandedContent() }
             Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { Meta(s.lead, s.sources, now) }
+                Box(Modifier.weight(1f)) { Meta(s.lead, s.sources, now, forYou = s.forYou) }
                 SaveButton(s.lead, onClick = onSave)
                 if (expandedContent != null) IconButton({ open = !open }) { Icon(Icons.Rounded.ExpandMore, if (open) t("Collapse", "طي") else t("Show summary", "عرض الملخص"), Modifier.graphicsLayer { rotationZ = turn }, MaterialTheme.colorScheme.onSurfaceVariant) }
             }

@@ -45,14 +45,14 @@ fun filterStories(st: State, f: FeedState, now: Long): List<Story> {
     val s = st.settings; val on = st.sources.filter { it.enabled }.map { it.id }.toSet(); val q = f.query.trim()
     val list = st.articles.filter { a -> (a.sourceId in on) && (f.lang == "all" || a.lang == f.lang) && (f.source == null || a.sourceId == f.source) &&
         (q.isEmpty() || a.title.contains(q, true) || a.excerpt.contains(q, true) || a.sourceName.contains(q, true) || (st.cards["${a.id}:${s.lang}"]?.title?.contains(q, true) == true)) && s.muted.none { matchesKeyword(a, it) } }
-    val out = stories(list, now, s).filter { x -> (f.topic == null || x.all.any { f.topic in it.topics }) && (!f.unread || x.all.none { it.read } || x.lead.id in f.keep) }
-    return if (f.sort == "top") out.sortedByDescending { it.score } else out.sortedByDescending { it.all.first().published }
+    val out = stories(list, now, s, if (st.personal && f.sort != "covered") st.ratings else emptyMap()).filter { x -> (f.topic == null || x.all.any { f.topic in it.topics }) && (!f.unread || x.all.none { it.read } || x.lead.id in f.keep) }
+    return if (f.sort == "new") out.sortedByDescending { it.all.first().published } else out.sortedByDescending { it.score }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun FeedScreen(repo: Repo, f: FeedState, nav: Nav, wide: Boolean) {
     val st by repo.state.collectAsState(); val now = rememberNow(repo); val lang = LocalLang.current; var sheet by remember { mutableStateOf(false) }
-    val list by produceState<List<Story>?>(null, st.articles, st.sources, st.settings, f.topic, f.sort, f.lang, f.unread, f.source, f.query, now / 600_000) {
+    val list by produceState<List<Story>?>(null, st.articles, st.sources, st.settings, st.ratings, st.personal, f.topic, f.sort, f.lang, f.unread, f.source, f.query, now / 600_000) {
         if (value != null && f.query.isNotEmpty()) delay(150); value = withContext(Dispatchers.Default) { filterStories(st, f, now) }
     }
     val items = list.orEmpty()
@@ -150,7 +150,7 @@ fun filterStories(st: State, f: FeedState, now: Long): List<Story> {
                 Box(Modifier.fillMaxWidth().weight(.4f).clip(MaterialTheme.shapes.large)) { Art(a, Modifier.fillMaxSize().shared("img_${a.id}").graphicsLayer { translationY = off * size.height * .25f; scaleX = 1.12f; scaleY = 1.12f }) }
                 Column(Modifier.weight(.6f).padding(18.dp)) {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Meta(a, s.sources, now); Text(text.title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall.forText(text.title))
+                        Meta(a, s.sources, now, forYou = s.forYou); Text(text.title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall.forText(text.title))
                         Summary(repo, a, st.settings.autoSummary && pager.settledPage == p, { nav.tab = Tab.Settings }, compact = true)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -167,7 +167,7 @@ fun filterStories(st: State, f: FeedState, now: Long): List<Story> {
 @Composable private fun FilterSheet(st: State, f: FeedState, close: () -> Unit) = ModalBottomSheet(close) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
         @Composable fun row(title: String, opts: List<Pair<String, String>>, sel: String, set: (String) -> Unit) { Text(title, Modifier.padding(top = 14.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { opts.forEach { (id, n) -> Pill(n, sel == id) { set(id) } } } }
-        row(t("Order", "الترتيب"), listOf("top" to t("Top stories", "الأهم"), "new" to t("Newest first", "الأحدث")), f.sort) { f.sort = it }
+        row(t("Order", "الترتيب"), if (st.personal) listOf("top" to t("For you", "لك"), "covered" to t("Top stories", "الأهم"), "new" to t("Newest first", "الأحدث")) else listOf("top" to t("Top stories", "الأهم"), "new" to t("Newest first", "الأحدث")), if (!st.personal && f.sort == "covered") "top" else f.sort) { f.sort = it }
         row(t("Group by", "التجميع حسب"), listOf("none" to t("No groups", "بلا تجميع"), "topic" to t("Topic", "الموضوع"), "source" to t("Source", "المصدر"), "day" to t("Day", "اليوم")), f.group) { f.group = it }
         row(t("Article language", "لغة المقال"), listOf("all" to t("Both", "الكل"), "en" to "English", "ar" to "العربية"), f.lang) { f.lang = it }
         row(t("Show", "عرض"), listOf("all" to t("Everything", "الكل"), "unread" to t("Unread only", "غير المقروء")), if (f.unread) "unread" else "all") { f.unread = it == "unread" }

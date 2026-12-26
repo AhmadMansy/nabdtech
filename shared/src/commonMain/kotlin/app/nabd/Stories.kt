@@ -43,13 +43,17 @@ fun cluster(articles: List<Article>): List<Article> {
     return articles.map { it.copy(cluster = out.getValue(it.id)) }
 }
 
-fun stories(articles: List<Article>, now: Long, settings: Settings): List<Story> = articles.groupBy { it.cluster }.map { (_, all) ->
+/** A perfect match counts four times as much, no match a quarter, so very big news still shows. */
+fun boost(match: Int?) = if (match == null) 1.0 else 2.0.pow((match - 5) / 2.5)
+
+fun stories(articles: List<Article>, now: Long, settings: Settings, ratings: Map<String, Int> = emptyMap()): List<Story> = articles.groupBy { it.cluster }.map { (_, all) ->
     val sorted = all.sortedByDescending { it.published }
     val lead = sorted.maxBy { (if (it.image != null) 2 else 0) + (if (it.lang == settings.lang) 3 else 0) + (if (it.excerpt.length > 80) 1 else 0) }
     val hours = (now - sorted.first().published).coerceAtLeast(0) / 3600_000.0
     val followed = settings.keywords.count { k -> all.any { matchesKeyword(it, k) } }
     val weight = 1 + 2.5 * (outlets(all) - 1) + 2.0 * followed + (if (all.any { "ai" in it.topics }) 0.8 else 0.0) + if (lead.image != null) 0.2 else 0.0
-    Story(lead, sorted, weight / (hours + 8).pow(0.9))
+    val match = all.mapNotNull { ratings[it.id] }.maxOrNull()
+    Story(lead, sorted, weight / (hours + 8).pow(0.9) * boost(match), match)
 }
 
 fun related(a: Article, articles: List<Article>, max: Int = 6): List<Article> {
